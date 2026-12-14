@@ -138,6 +138,8 @@ Use the existing Git integration with `main` as production, `npm run build` as t
 | `GOOGLE_SITE_VERIFICATION` | Optional Search Console HTML verification value at build time |
 | `BING_SITE_VERIFICATION` | Optional Bing Webmaster Tools HTML verification value at build time |
 
-Use separate test credentials locally. Keep credentials out of Git and never deploy local builds containing Turnstile test keys. The form validates the origin, request size, fields, verification hostname and action. The mail destination is fixed in `functions/api/contact.ts`. Analytics loads on production domains and honors Do Not Track and Global Privacy Control.
+Use separate test credentials locally. Keep credentials out of Git and never deploy local builds containing Turnstile test keys. The form validates the origin, request size, fields, verification hostname and action. The mail destination is fixed in `functions/api/contact.ts`.
+
+Google Analytics loads on production domains after the first scroll, pointer press or keypress. Visits without interaction are excluded from GA counts. Do Not Track and Global Privacy Control suppress GA even after interaction. Browser tests serve a local copy under a simulated production hostname and intercept the Google script to avoid sending test events.
 
 The sitemap is [subharup.com/sitemap.xml](https://subharup.com/sitemap.xml). Verify indexing and search traffic in [Search Console](https://search.google.com/search-console) and [Bing Webmaster Tools](https://www.bing.com/webmasters/).

@@ -13,14 +13,28 @@ export function GoogleAnalytics({ GA_MEASUREMENT_ID: id }: { GA_MEASUREMENT_ID: 
       ('globalPrivacyControl' in navigator && navigator.globalPrivacyControl)
     )
       return;
-    const analytics = window as Window & { dataLayer?: unknown[] };
-    analytics.dataLayer ??= [];
-    function gtag(...args: unknown[]) {
-      analytics.dataLayer?.push(arguments);
+    const controller = new AbortController();
+    function start() {
+      controller.abort();
+      const analytics = window as Window & { dataLayer?: unknown[] };
+      analytics.dataLayer ??= [];
+      function gtag(...args: unknown[]) {
+        analytics.dataLayer?.push(arguments);
+      }
+      gtag('js', new Date());
+      gtag('config', id, {
+        allow_google_signals: false,
+        allow_ad_personalization_signals: false,
+      });
+      setEnabled(true);
     }
-    gtag('js', new Date());
-    gtag('config', id, { allow_google_signals: false, allow_ad_personalization_signals: false });
-    setEnabled(true);
+    for (const event of ['scroll', 'pointerdown', 'keydown']) {
+      window.addEventListener(event, start, {
+        passive: true,
+        signal: controller.signal,
+      });
+    }
+    return () => controller.abort();
   }, [id]);
   return enabled ? (
     <Script src={`https://www.googletagmanager.com/gtag/js?id=${id}`} strategy="lazyOnload" />

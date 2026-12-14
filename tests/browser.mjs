@@ -4,9 +4,68 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const origin = 'http://127.0.0.1:8788';
-const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome' });
+const browser = await chromium.launch({
+  channel: process.env.BROWSER_CHANNEL || 'chrome',
+});
 const errors = [];
+
+async function checkAnalytics() {
+  const page = await browser.newPage({ hasTouch: true });
+  let requests = 0;
+  // Exercise the hostname guard using local assets only. Never send test traffic to GA.
+  await page.route('**/*', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'https://subharup.com') {
+      const response = await page.request.get(origin + url.pathname + url.search, {
+        maxRedirects: 0,
+      });
+      return route.fulfill({ response });
+    }
+    if (url.origin === 'https://www.googletagmanager.com' && url.pathname === '/gtag/js') {
+      requests++;
+      return route.fulfill({ contentType: 'text/javascript', body: '' });
+    }
+    return route.abort();
+  });
+  await page.addInitScript(() => {
+    const mode = location.search.slice(1);
+    Object.defineProperty(navigator, 'doNotTrack', {
+      value: mode === 'dnt' ? '1' : '0',
+    });
+    Object.defineProperty(navigator, 'globalPrivacyControl', {
+      value: mode === 'gpc',
+    });
+  });
+  const configs = () =>
+    page.evaluate(() => window.dataLayer?.filter((v) => v[0] === 'config').length ?? 0);
+  for (const mode of ['scroll', 'tap', 'key', 'dnt', 'gpc']) {
+    requests = 0;
+    await page.goto('https://subharup.com/?' + mode);
+    await page.waitForTimeout(400);
+    assert.equal(await configs(), 0, mode + ' before interaction');
+    assert.equal(requests, 0);
+    const optedOut = mode === 'dnt' || mode === 'gpc';
+    const loaded = optedOut
+      ? null
+      : page.waitForResponse('https://www.googletagmanager.com/gtag/js?*', {
+          timeout: 5000,
+        });
+    if (mode === 'scroll') await page.mouse.wheel(0, 200);
+    else if (mode === 'tap') await page.touchscreen.tap(10, 180);
+    else await page.keyboard.press('Tab');
+    await loaded;
+    await page.keyboard.press('Tab');
+    await page.mouse.wheel(0, 100);
+    await page.waitForTimeout(200);
+    assert.equal(await configs(), optedOut ? 0 : 1, mode);
+    assert.equal(requests, optedOut ? 0 : 1, mode);
+  }
+  await page.close();
+  console.log('Analytics timing and privacy checked');
+}
+
 try {
+  await checkAnalytics();
   for (const width of [1440, 390, 768, 320]) {
     const page = await browser.newPage({
       viewport: { width, height: width < 600 ? 844 : 960 },
