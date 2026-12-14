@@ -14,7 +14,7 @@ export default function ResumePage() {
   return (
     <>
       <Header />
-      <main className="flex-1 bg-slate-50 dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 min-h-[80vh] flex items-center justify-center py-24">
+      <main id="main" className="flex-1 bg-slate-50 dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 min-h-[80vh] flex items-center justify-center py-24">
         <div className="section-container max-w-xl text-center">
           <div className="card-base p-8 sm:p-12 flex flex-col items-center gap-6 shadow-xl">
             <div className="w-16 h-16 rounded-2xl bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/20 flex items-center justify-center text-sky-600 dark:text-sky-400">

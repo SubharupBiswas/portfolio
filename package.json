@@ -4,31 +4,48 @@
   "private": true,
   "scripts": {
     "dev": "next dev -H 127.0.0.1 -p 3000",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint src"
+    "build": "next build && node scripts/secure-export.mjs && node scripts/check-export.mjs",
+    "start": "wrangler pages dev out --ip 127.0.0.1 --port 8788 --compatibility-date=2026-12-08",
+    "lint": "eslint src functions scripts tests",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "lighthouse": "node scripts/lighthouse.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource-variable/space-grotesk": "5.3.1",
     "clsx": "2.1.1",
-    "framer-motion": "12.43.0",
-    "lucide-react": "0.475.0",
-    "next": "16.2.12",
+    "framer-motion": "15.0.2",
+    "lucide-react": "1.91.0",
+    "next": "16.5.1",
     "next-themes": "^0.4.6",
-    "react": "19.2.8",
-    "react-dom": "19.2.8",
-    "tailwind-merge": "2.6.1"
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-icons": "5.7.0",
+    "tailwind-merge": "3.7.3"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.3.3",
-    "@types/node": "26.1.2",
-    "@types/react": "19.2.17",
-    "@types/react-dom": "19.2.3",
-    "autoprefixer": "10.5.4",
-    "eslint": "9.39.5",
-    "eslint-config-next": "16.2.12",
-    "postcss": "8.5.25",
-    "tailwindcss": "4.3.3",
-    "typescript": "5.9.3",
-    "wrangler": "^3.100.0"
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "autoprefixer": "10.7.1",
+    "d3-geo": "3.1.1",
+    "eslint": "10.17.0",
+    "eslint-config-next": "16.5.1",
+    "lighthouse": "13.8.0",
+    "playwright": "1.62.1",
+    "postcss": "8.5.35",
+    "prettier": "3.10.3",
+    "sharp": "0.35.6",
+    "tailwindcss": "4.3.5",
+    "topojson-client": "3.1.0",
+    "typescript": "6.0.3",
+    "world-atlas": "2.0.2",
+    "wrangler": "4.173.1"
+  },
+  "engines": {
+    "node": ">=22.19.0"
   }
 }

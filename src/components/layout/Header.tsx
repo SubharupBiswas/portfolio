@@ -1,209 +1,179 @@
 'use client';
 
-import { AnimatePresence, motion } from 'framer-motion';
-import {
-  Award,
-  Code2,
-  FileText,
-  FolderGit2,
-  Github,
-  Home,
-  Linkedin,
-  Mail,
-  Menu,
-  MessageSquare,
-  X,
-} from 'lucide-react';
-import Image from 'next/image';
+import { ArrowUpRight, Menu, Search, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
-import { cn } from '@/lib/utils';
-
-const NAV_LINKS = [
-  { href: '/', label: 'Home', icon: <Home className="w-3.5 h-3.5" /> },
-  { href: '/skills', label: 'Skills', icon: <Code2 className="w-3.5 h-3.5" /> },
-  { href: '/projects', label: 'Projects', icon: <FolderGit2 className="w-3.5 h-3.5" /> },
-  { href: '/certificates', label: 'Certs', icon: <Award className="w-3.5 h-3.5" /> },
-  { href: '/contact', label: 'Contact', icon: <MessageSquare className="w-3.5 h-3.5" /> },
-];
+import { pages, searchPortfolio } from '@/lib/search';
 
 export function Header() {
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const pathname = usePathname();
+  const path = usePathname();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const menu = useRef<HTMLButtonElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [query, setQuery] = useState('');
+  const [index, setIndex] = useState(0);
+  const results = searchPortfolio(query);
+
+  function openSearch() {
+    setExpanded(false);
+    setQuery('');
+    setIndex(0);
+    dialog.current?.showModal();
+    input.current?.focus();
+  }
 
   useEffect(() => {
-    const handler = () => setScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', handler, { passive: true });
-    return () => window.removeEventListener('scroll', handler);
-  }, []);
+    function shortcut(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        if (document.querySelector('dialog[open]') && !dialog.current?.open) return;
+        event.preventDefault();
+        if (dialog.current?.open) dialog.current.close();
+        else openSearch();
+      }
+      if (event.key === 'Escape' && expanded) {
+        setExpanded(false);
+        menu.current?.focus();
+      }
+    }
+    window.addEventListener('keydown', shortcut);
+    return () => window.removeEventListener('keydown', shortcut);
+  }, [expanded]);
 
   return (
     <>
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
       <header
-        className={cn(
-          'fixed top-0 left-0 right-0 z-50 transition-all duration-300',
-          scrolled
-            ? 'glass border-b border-slate-200 dark:border-zinc-800 shadow-xs'
-            : 'bg-transparent border-b border-transparent'
-        )}
+        className="masthead"
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setExpanded(false);
+        }}
       >
-        <div className="section-container">
-          <nav className="flex items-center justify-between h-16 sm:h-18">
-            {/* Logo */}
-            <Link className="flex items-center gap-2.5 group cursor-pointer" href="/">
-              <div className="relative w-8 h-8 rounded-full overflow-hidden shrink-0 ring-2 ring-sky-500/30">
-                <Image
-                  alt="Subharup Biswas Emblem"
-                  className="object-cover"
-                  fill
-                  priority
-                  sizes="32px"
-                  src="/favicon.png"
-                />
-              </div>
-              <span className="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white tracking-tight group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
-                subharup<span className="text-sky-600 dark:text-sky-400">.com</span>
-              </span>
-            </Link>
-
-            {/* Desktop Nav Links */}
-            <motion.div
-              className="hidden md:flex items-center gap-1 glass-subtle px-3 py-1.5 rounded-full border border-slate-200/80 dark:border-zinc-800/80"
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.1 }}
-            >
-              {NAV_LINKS.map((link) => {
-                const isActive = pathname === link.href || (link.href !== '/' && pathname.startsWith(link.href));
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className={cn(
-                      'relative flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-full transition-all duration-200 cursor-pointer',
-                      isActive
-                        ? 'text-sky-700 dark:text-sky-300 font-bold'
-                        : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-200/50 dark:hover:bg-zinc-800/40'
-                    )}
-                  >
-                    {isActive && (
-                      <motion.span
-                        layoutId="nav-active"
-                        className="absolute inset-0 bg-sky-500/10 dark:bg-sky-500/15 rounded-full border border-sky-500/30"
-                        transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                      />
-                    )}
-                    <span className="relative z-10">{link.icon}</span>
-                    <span className="relative z-10">{link.label}</span>
-                  </Link>
-                );
-              })}
-            </motion.div>
-
-            {/* Right Actions: Theme Toggle + Mobile Toggle */}
-            <motion.div
-              className="flex items-center gap-2"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.4, delay: 0.2 }}
-            >
-              {/* Desktop Resume Button */}
-              <a
-                href="/Profile.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="View Resume (PDF)"
-                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-500/25 hover:bg-sky-100 dark:hover:bg-sky-500/20 transition-all cursor-pointer shadow-xs"
+        <div className="section-container flex items-center justify-between">
+          <Link prefetch={false} href="/" className="wordmark" onClick={() => setExpanded(false)}>
+            <svg width="36" height="34" viewBox="0 0 36 34" fill="none" aria-hidden>
+              <path
+                d="M11 9 3 17l8 8M25 9l8 8-8 8M22 3l-8 28"
+                stroke="currentColor"
+                strokeWidth="3.3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <span>
+              subharup<span className="accent">.com</span>
+            </span>
+          </Link>
+          <nav id="navigation" aria-label="Main" className={expanded ? 'links expanded' : 'links'}>
+            {pages.map(({ title, href }) => (
+              <Link
+                prefetch={false}
+                key={href}
+                href={href}
+                onClick={() => setExpanded(false)}
+                aria-current={path === href || path.startsWith(href + '/') ? 'page' : undefined}
               >
-                <FileText className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
-                <span>Resume</span>
-              </a>
-
-              {/* Theme Toggle Button */}
-              <ThemeToggle />
-
-              {/* Mobile Menu Toggle */}
-              <button
-                onClick={() => setMobileOpen((o: boolean) => !o)}
-                className="md:hidden btn-ghost p-2 min-w-12 min-h-12 inline-flex items-center justify-center"
-                aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-              >
-                <AnimatePresence mode="wait">
-                  {mobileOpen ? (
-                    <motion.span
-                      key="close"
-                      initial={{ rotate: -90, opacity: 0 }}
-                      animate={{ rotate: 0, opacity: 1 }}
-                      exit={{ rotate: 90, opacity: 0 }}
-                      transition={{ duration: 0.15 }}
-                    >
-                      <X className="w-5 h-5" />
-                    </motion.span>
-                  ) : (
-                    <motion.span
-                      key="menu"
-                      initial={{ rotate: 90, opacity: 0 }}
-                      animate={{ rotate: 0, opacity: 1 }}
-                      exit={{ rotate: -90, opacity: 0 }}
-                      transition={{ duration: 0.15 }}
-                    >
-                      <Menu className="w-5 h-5" />
-                    </motion.span>
-                  )}
-                </AnimatePresence>
-              </button>
-            </motion.div>
+                {title}
+              </Link>
+            ))}
+            <a className="lg:hidden" href="/Profile.pdf">
+              Resume PDF <ArrowUpRight size={16} />
+            </a>
           </nav>
+          <div className="flex items-center gap-0.5 sm:gap-2">
+            <button
+              className="nav-icon quick-find"
+              onClick={openSearch}
+              aria-label="Search portfolio"
+              aria-keyshortcuts="Meta+k Control+k"
+            >
+              <Search size={17} />
+              <kbd>⌘ K</kbd>
+            </button>
+            <ThemeToggle />
+            <button
+              ref={menu}
+              className="nav-icon lg:hidden!"
+              aria-controls="navigation"
+              aria-expanded={expanded}
+              aria-label={expanded ? 'Close menu' : 'Open menu'}
+              onClick={() => setExpanded(!expanded)}
+            >
+              {expanded ? <X size={22} /> : <Menu size={22} />}
+            </button>
+          </div>
         </div>
       </header>
-
-      {/* Mobile Menu Drawer */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed top-16 left-0 right-0 z-40 glass border-b border-slate-200 dark:border-zinc-800 md:hidden overflow-hidden"
-          >
-            <div className="section-container py-4 flex flex-col gap-1">
-              {NAV_LINKS.map((link) => {
-                const isActive = pathname === link.href || (link.href !== '/' && pathname.startsWith(link.href));
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setMobileOpen(false)}
-                    className={cn(
-                      'flex items-center gap-2.5 px-4 py-3 min-h-12 rounded-xl text-sm font-medium transition-colors cursor-pointer',
-                      isActive
-                        ? 'text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-500/15 border border-sky-200 dark:border-sky-500/20 font-bold'
-                        : 'text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-200/50 dark:hover:bg-zinc-800/60'
-                    )}
-                  >
-                    {link.icon}
-                    {link.label}
-                  </Link>
-                );
-              })}
+      <dialog
+        ref={dialog}
+        className="finder"
+        aria-label="Search portfolio"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) dialog.current?.close();
+        }}
+      >
+        <div className="flex items-center gap-3 border-b border-(--border-color) p-3 pl-5">
+          <Search size={20} className="accent" />
+          <input
+            ref={input}
+            aria-label="Search portfolio"
+            className="min-w-0 flex-1 outline-none!"
+            placeholder="Search projects, skills, certificates…"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setIndex(0);
+              dialog.current?.querySelector('ol')?.scrollTo(0, 0);
+            }}
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="matches"
+            aria-autocomplete="list"
+            aria-activedescendant={results.length ? 'match-' + index : undefined}
+            onKeyDown={(e) => {
+              if (!results.length) return;
+              if (e.key === 'Enter') document.getElementById('match-' + index)?.click();
+              if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+              e.preventDefault();
+              const next = (index + (e.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length;
+              setIndex(next);
+              document
+                .getElementById('match-' + next)
+                ?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+            }}
+          />
+          <button aria-label="Close search" className="nav-icon" onClick={() => dialog.current?.close()}>
+            <X size={19} />
+          </button>
+        </div>
+        <ol id="matches" role="listbox" aria-label="Results">
+          {results.map((item, i) => (
+            <li key={item.href} role="presentation">
               <a
-                href="/Profile.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-2.5 px-4 py-3 min-h-12 rounded-xl text-sm font-semibold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-500/15 border border-sky-200 dark:border-sky-500/20 transition-colors mt-1"
+                id={'match-' + i}
+                role="option"
+                aria-selected={i === index}
+                tabIndex={-1}
+                onPointerMove={() => setIndex(i)}
+                href={item.href}
+                onClick={() => dialog.current?.close()}
               >
-                <FileText className="w-4 h-4 text-sky-600 dark:text-sky-400" />
-                <span>View Resume (PDF)</span>
+                {item.title}
+                <small>{item.group}</small>
               </a>
-            </div>
-          </motion.div>
+            </li>
+          ))}
+        </ol>
+        {!results.length && (
+          <p role="status" className="p-6">
+            No matches. Try a project name or technology.
+          </p>
         )}
-      </AnimatePresence>
+      </dialog>
     </>
   );
 }

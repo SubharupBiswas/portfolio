@@ -739,7 +739,7 @@
     },
     {
       "id": "exam-timer",
-      "title": "Exam Timer 🚀✨",
+      "title": "Exam Timer",
       "tagline": "Lightweight, stylish exam countdown dashboard",
       "description": "A single-page web dashboard that visualizes upcoming exam sessions as a vertical grid of cards with live countdown timers, progress bars, and lab metadata.",
       "techStack": [

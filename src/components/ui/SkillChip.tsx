@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import type { Skill } from '@/types/portfolio';
 import { cn } from '@/lib/utils';
@@ -14,12 +13,8 @@ interface SkillChipProps {
 
 export function SkillChip({ skill, isEditMode, onDelete }: SkillChipProps) {
   return (
-    <motion.div
-      layout
-      initial={{ opacity: 0, scale: 0.9 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.9 }}
-      whileHover={{ y: -2 }}
+    <div
+      id={skill.id}
       className={cn(
         'relative group card-base p-3.5 flex flex-col justify-between gap-2.5 transition-all duration-200',
         'hover:border-sky-500/50 hover:shadow-xs'
@@ -41,7 +36,7 @@ export function SkillChip({ skill, isEditMode, onDelete }: SkillChipProps) {
 
       {/* Skill Name */}
       <div className="flex items-center justify-between gap-1.5">
-        <span className="text-xs font-bold text-slate-800 dark:text-zinc-100 truncate">
+        <span className="text-xs font-bold text-slate-800 dark:text-zinc-100 break-words">
           {skill.name}
         </span>
       </div>
@@ -65,6 +60,6 @@ export function SkillChip({ skill, isEditMode, onDelete }: SkillChipProps) {
           {skill.level}/5
         </span>
       </div>
-    </motion.div>
+    </div>
   );
 }

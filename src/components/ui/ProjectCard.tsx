@@ -1,165 +1,154 @@
-'use client';
-
-import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
-import { ArrowRight, ExternalLink, Github } from 'lucide-react';
 import Link from 'next/link';
-import React, { useRef } from 'react';
-import type { Project } from '@/types/portfolio';
-import { cn } from '@/lib/utils';
+import { ArrowUpRight, ExternalLink } from 'lucide-react';
+import { FiGithub } from 'react-icons/fi';
 
-const CATEGORY_STYLES: Record<string, { headerBg: string; badge: string }> = {
-  // Web
-  'Web App': {
-    headerBg: 'bg-sky-50/80 dark:bg-sky-950/30',
-    badge: 'bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-300 border-sky-200 dark:border-sky-500/30',
-  },
-  'Web Dev': {
-    headerBg: 'bg-sky-50/80 dark:bg-sky-950/30',
-    badge: 'bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-300 border-sky-200 dark:border-sky-500/30',
-  },
-  // Security
-  'Security': {
-    headerBg: 'bg-red-50/80 dark:bg-red-950/30',
-    badge: 'bg-red-100 dark:bg-red-500/20 text-red-800 dark:text-red-300 border-red-200 dark:border-red-500/30',
-  },
-  'Cybersecurity': {
-    headerBg: 'bg-red-50/80 dark:bg-red-950/30',
-    badge: 'bg-red-100 dark:bg-red-500/20 text-red-800 dark:text-red-300 border-red-200 dark:border-red-500/30',
-  },
-  // Systems
-  'Systems': {
-    headerBg: 'bg-sky-50/80 dark:bg-sky-950/30',
-    badge: 'bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-300 border-sky-200 dark:border-sky-500/30',
-  },
-  'Open Source': {
-    headerBg: 'bg-teal-50/80 dark:bg-teal-950/30',
-    badge: 'bg-teal-100 dark:bg-teal-500/20 text-teal-800 dark:text-teal-300 border-teal-200 dark:border-teal-500/30',
-  },
-  'Other': {
-    headerBg: 'bg-slate-100 dark:bg-zinc-800/40',
-    badge: 'bg-slate-200 dark:bg-zinc-700/50 text-slate-800 dark:text-zinc-300 border-slate-300 dark:border-zinc-600',
-  },
+const summaries: Record<string, string> = {
+  'rupeecheck-ai':
+    'A USD/INR tracker with exchange rate forecasts and alerts running on Cloudflare Workers.',
+  'cidr-subnet-calculator':
+    'An IPv4 calculator that shows subnet masks and usable host ranges entirely in the browser.',
+  pulseping: 'An uptime monitor that checks services from multiple regions and sends webhook alerts.',
 };
 
-interface ProjectCardProps {
-  project: Project;
-  index: number;
+function ProjectArt({ id }: { id: string }) {
+  const rate = id === 'rupeecheck-ai';
+  const subnet = id === 'cidr-subnet-calculator';
+  const ping = id === 'pulseping';
+  const series = [
+    118, 108, 111, 95, 99, 89, 102, 94, 82, 92, 74, 79, 68, 72, 64, 50, 58, 47, 52, 39, 44, 28, 33, 24,
+    22, 13,
+  ];
+  return (
+    <svg
+      viewBox="0 0 400 168"
+      className={'cover ' + id}
+      role="img"
+      aria-label="Project illustration with example data"
+    >
+      <defs>
+        <pattern id={id + '-grid'} width="24" height="24" patternUnits="userSpaceOnUse">
+          <path d="M24 0H0V24" fill="none" stroke="currentColor" opacity=".24" />
+        </pattern>
+      </defs>
+      <path fill={'url(#' + id + '-grid)'} d="M0 0H400V168H0Z" />
+      {rate ? (
+        <>
+          <g transform="translate(3 27)">
+            {series.map((y, i) => {
+              const x = i * 16;
+              const down = y > series[i - 1];
+              return (
+                <path
+                  key={i}
+                  stroke={down ? '#fe8a91' : 'currentColor'}
+                  opacity=".75"
+                  d={`M${x} ${y - 15}v30m-3 -23h6v16h-6Z`}
+                  fill={down ? '#fe8a91' : 'currentColor'}
+                />
+              );
+            })}
+          </g>
+          <text x="34" y="63" fontWeight="600" fontSize="28" fill="#efffff">
+            USD / INR
+          </text>
+        </>
+      ) : subnet ? (
+        <>
+          <g stroke="currentColor" fill="none" strokeWidth="1.6">
+            <path d="M200 56V85M70 121V85H330V121M200 85V121" />
+            {[70, 200, 330].map((x) => (
+              <g key={x} transform={`translate(${x},124)`}>
+                <rect x="-22" y="-12" width="44" height="24" rx="5" fill="#102954" />
+                <path d="M-12 0h4m5 0h4m5 0h4" strokeWidth="4" />
+              </g>
+            ))}
+            <rect x="119" y="24" width="162" height="39" rx="7" fill="#102954" />
+          </g>
+          <text x="200" y="50" textAnchor="middle" fontFamily="monospace" fontSize="18" fill="#effaff">
+            192.168.1.0/24
+          </text>
+        </>
+      ) : ping ? (
+        <>
+          {Array.from({ length: 39 }, (_, i) => (
+            <rect
+              key={i}
+              x={i * 11 - 10}
+              y="28"
+              width="7"
+              height="112"
+              rx="3"
+              fill="currentColor"
+              opacity={0.04 + 0.08 * Math.sin(i) ** 2}
+            />
+          ))}
+          <path
+            d="M0 87H67L85 70L99 94L111 86H142L157 106L182 21L207 146L231 58L245 86H274L294 74L312 87H400"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3.5"
+            strokeLinejoin="round"
+          />
+          <circle cx="312" cy="87" r="5" fill="white" />
+        </>
+      ) : (
+        <text
+          x="200"
+          y="103"
+          textAnchor="middle"
+          fontSize="58"
+          fontFamily="monospace"
+          fill="currentColor"
+        >
+          01:30:00
+        </text>
+      )}
+    </svg>
+  );
 }
 
-export function ProjectCard({ project, index }: ProjectCardProps) {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
+type CardProject = {
+  id: string;
+  title: string;
+  description: string;
+  techStack: string[];
+  liveUrl?: string;
+  githubUrl?: string;
+};
 
-  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [3, -3]), { stiffness: 400, damping: 30 });
-  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-3, 3]), { stiffness: 400, damping: 30 });
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const card = cardRef.current;
-    if (!card) return;
-    const rect = card.getBoundingClientRect();
-    mouseX.set((e.clientX - rect.left) / rect.width - 0.5);
-    mouseY.set((e.clientY - rect.top) / rect.height - 0.5);
-  };
-
-  const handleMouseLeave = () => {
-    mouseX.set(0);
-    mouseY.set(0);
-  };
-
-  const categoryStyle = CATEGORY_STYLES[project.category] ?? CATEGORY_STYLES.Other;
-
+export function ProjectCard({
+  project: p,
+  heading: Heading = 'h3',
+}: {
+  project: CardProject;
+  heading?: 'h2' | 'h3';
+}) {
   return (
-    <motion.div
-      ref={cardRef}
-      layout
-      initial={{ opacity: 0, y: 24 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.95 }}
-      transition={{ duration: 0.4, delay: index * 0.06 }}
-      style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      className="card-base card-hover group flex flex-col overflow-hidden cursor-default h-full"
-    >
-      {/* Card header */}
-      <div className={cn(
-        'h-24 p-4 border-b border-slate-200 dark:border-zinc-800 flex items-start justify-between relative overflow-hidden',
-        categoryStyle.headerBg
-      )}>
-        {/* Featured badge */}
-        {project.featured ? (
-          <span className="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 border border-amber-300 dark:border-amber-500/30 text-[10px] font-mono text-amber-800 dark:text-amber-300 font-semibold">
-            ⭐ Featured
-          </span>
-        ) : <div />}
-        <span className={cn(
-          'text-[10px] font-mono font-semibold px-2 py-1 rounded-full border',
-          categoryStyle.badge
-        )}>
-          {project.category}
-        </span>
-      </div>
-
-      {/* Content */}
-      <div className="flex flex-col gap-3 p-5 flex-1">
-        <Link href={`/projects/${project.id}`} className="group-hover:text-sky-700 dark:group-hover:text-sky-300 transition-colors">
-          <h3 className="text-base font-bold text-slate-900 dark:text-zinc-100 leading-tight">
-            {project.title}
-          </h3>
-          {project.tagline && (
-            <p className="text-xs font-mono text-sky-700 dark:text-sky-400 font-semibold mt-1">{project.tagline}</p>
-          )}
-        </Link>
-        <p className="text-sm text-slate-600 dark:text-zinc-400 leading-relaxed flex-1 line-clamp-3">
-          {project.description}
-        </p>
-
-        {/* Tech stack */}
-        <div className="flex flex-wrap gap-1.5 pt-1">
-          {project.techStack.slice(0, 5).map((tech) => (
-            <span key={tech} className="tag text-[10px]">{tech}</span>
-          ))}
-          {project.techStack.length > 5 && (
-            <span className="tag text-[10px] text-slate-500 dark:text-zinc-500">+{project.techStack.length - 5}</span>
-          )}
-        </div>
-      </div>
-
-      {/* Footer links */}
-      <div className="flex items-center justify-between gap-2 px-5 py-3.5 border-t border-slate-200 dark:border-zinc-800 mt-auto">
-        <div className="flex items-center gap-1">
-          {project.githubUrl && (
-            <a
-              href={project.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-ghost p-1.5 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200"
-              aria-label={`${project.title} GitHub`}
-            >
-              <Github className="w-4 h-4" />
-            </a>
-          )}
-          {project.liveUrl && (
-            <a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-ghost p-1.5 text-slate-600 dark:text-zinc-400 hover:text-sky-700 dark:hover:text-sky-300"
-              aria-label={`${project.title} live demo`}
-            >
-              <ExternalLink className="w-4 h-4" />
-            </a>
-          )}
-        </div>
-
-        <Link
-          href={`/projects/${project.id}`}
-          className="text-xs font-mono font-semibold text-sky-700 dark:text-sky-400 hover:underline flex items-center gap-1 group-hover:translate-x-1 transition-transform"
-        >
-          Case Study <ArrowRight className="w-3.5 h-3.5" />
+    <article className="project">
+      <Link prefetch={false} href={'/projects/' + p.id}>
+        <ProjectArt id={p.id} />
+        <Heading className="project-title">
+          {p.title}
+          <ArrowUpRight size={20} />
+        </Heading>
+        <p>{summaries[p.id] || p.description}</p>
+      </Link>
+      <div className="project-stack">{p.techStack.slice(0, 3).join(' · ')}</div>
+      <div className="project-links">
+        {p.githubUrl && (
+          <a href={p.githubUrl} target="_blank" rel="noopener noreferrer">
+            <FiGithub /> Source
+          </a>
+        )}
+        {p.liveUrl && (
+          <a href={p.liveUrl} target="_blank" rel="noopener noreferrer">
+            <ExternalLink size={14} /> Live demo
+          </a>
+        )}
+        <Link prefetch={false} href={'/projects/' + p.id}>
+          Case study <ArrowUpRight size={15} />
         </Link>
       </div>
-    </motion.div>
+    </article>
   );
 }

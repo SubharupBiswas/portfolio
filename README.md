@@ -9,7 +9,7 @@
   [![Live Portfolio](https://img.shields.io/badge/Website-subharup.com-0284c7?style=for-the-badge&logo=googlechrome&logoColor=white)](https://subharup.com)
   [![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
   [![React 19](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
-  [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+  [![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
   [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
   [![Cloudflare Pages](https://img.shields.io/badge/Cloudflare_Pages-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://pages.cloudflare.com/)
 
@@ -25,7 +25,7 @@
 
 ## 📖 Overview
 
-A high-performance, edge-rendered personal engineering portfolio and credentials vault built with Next.js 16 App Router, React 19, TypeScript, Framer Motion, and Tailwind CSS v4. Features verified Cisco Networking Academy certifications, Credly badge integrations, interactive case studies, and responsive Light/Dark theme switching.
+A high-performance, statically generated personal engineering portfolio and credentials vault built with Next.js 16 App Router, React 19, TypeScript, Framer Motion, and Tailwind CSS v4. Features verified Cisco Networking Academy certifications, Credly badge integrations, interactive case studies, and responsive Light/Dark theme switching.
 
 </div>
 
@@ -38,11 +38,11 @@ A high-performance, edge-rendered personal engineering portfolio and credentials
 | Feature | Description |
 | :--- | :--- |
 | **🚀 Edge Prerendering** | 100% static output optimized for Cloudflare Pages edge network delivery. |
-| **💎 Sky Blue Design System** | High-contrast WCAG-compliant design system with automatic light/dark mode adaptation. |
+| **💎 Sky Blue Design System** | Midnight and light themes with locally hosted Inter and Space Grotesk. |
 | **📜 Credentials Vault** | 14 verified accreditations from Cisco, IBM, Skill India, and Coursera with direct Credly links. |
 | **🔍 Interactive Document Viewer** | Instant modal previews for PDF and PNG certificates without leaving the page. |
 | **💻 Technical Case Studies** | Comprehensive architecture breakdowns for AI engines, subnet tools, and telemetry systems. |
-| **📱 Mobile Protection** | Fluid responsive typography, touch-friendly 44px targets, and overflow wrap protection. |
+| **📱 Mobile Protection** | Responsive layouts and keyboard controls, tested at 320, 390, 768 and 1440 pixels. |
 
 </div>
 
@@ -54,13 +54,13 @@ A high-performance, edge-rendered personal engineering portfolio and credentials
 
 | Route | Description |
 | :--- | :--- |
-| [`/`](https://subharup.com/) | Hero overview, dynamic bento stats, and technical experience summary |
+| [`/`](https://subharup.com/) | Interactive network globe, featured work and background |
 | [`/skills`](https://subharup.com/skills) | Categorized matrix covering full-stack, security, cloud, and systems tools |
 | [`/projects`](https://subharup.com/projects) | Showcase of engineering projects with category filters and search |
 | [`/projects/[id]`](https://subharup.com/projects/rupeecheck-ai) | In-depth case studies with problem statements, architecture, and metrics |
 | [`/certificates`](https://subharup.com/certificates) | Verified credentials vault with modal document previews and Credly links |
 | [`/resume`](https://subharup.com/resume) | Dedicated resume view & PDF redirect (`/Profile.pdf`) |
-| [`/contact`](https://subharup.com/contact) | Interactive terminal emulator and direct communication channels |
+| [`/contact`](https://subharup.com/contact) | Verified contact form, local portfolio search and direct email |
 
 </div>
 
@@ -98,40 +98,46 @@ A high-performance, edge-rendered personal engineering portfolio and credentials
 
 ---
 
-<div align="center">
+## Development and verification
 
-## 🛠️ Local Development
+Use Node.js 24 and npm. TypeScript stays on 6.0 while the ESLint parser requires its API.
 
-```bash
-# 1. Clone the repository
-git clone https://github.com/SubharupBiswas/portfolio.git
-cd portfolio
-
-# 2. Install dependencies
-npm install
-
-# 3. Start local development server
+```sh
+npm ci
 npm run dev
-
-# 4. Build static export for production
-npm run build
 ```
 
-</div>
+Content lives in `src/data/portfolio.json`. Search with Cmd/Ctrl + K. The contact terminal searches the same local content. The globe depicts illustrative routes from Kolkata. Regenerate its land samples from the Natural Earth data in world-atlas with `node scripts/land.mjs`.
 
----
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm start
+```
 
-<div align="center">
+With the Pages preview running at http://127.0.0.1:8788, use another terminal for Chrome checks.
 
-## ☁️ Deployment
+```sh
+npm run test:browser
+npm run lighthouse
+```
 
-Configured for **Cloudflare Pages** static hosting:
-- Build Command: `npm run build`
-- Build Output Directory: `out`
-- Dynamic Routes: Handled via Next.js `generateStaticParams()` prerendering.
+The browser tests mock verification and contact submission. Lighthouse runs each sitemap page on mobile and desktop and writes a linked summary to `reports/index.html`. For selected routes use `npm run lighthouse -- / /projects`. Use [PageSpeed Insights](https://pagespeed.web.dev/) for the deployed site.
 
----
+## Cloudflare Pages
 
-### © 2026 Subharup Biswas. Distributed under the [MIT License](LICENSE).
+Use the existing Git integration with `main` as production, `npm run build` as the build command and `out` as the output directory. The build generates icons, hashes inline scripts per HTML page, writes Cloudflare header rules and validates the sitemap, metadata, internal links and credential assets. Keep HTML rewriting off so inline script hashes stay valid.
 
-</div>
+| Variable | Usage |
+| --- | --- |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Public build variable for the site's Turnstile widget |
+| `TURNSTILE_SECRET_KEY` | Pages Function secret for server verification |
+| `RESEND_API_KEY` | Pages Function secret for mail delivery |
+| `GOOGLE_SITE_VERIFICATION` | Optional Search Console HTML verification value at build time |
+| `BING_SITE_VERIFICATION` | Optional Bing Webmaster Tools HTML verification value at build time |
+
+Use separate test credentials locally. Keep credentials out of Git and never deploy local builds containing Turnstile test keys. The form validates the origin, request size, fields, verification hostname and action. The mail destination is fixed in `functions/api/contact.ts`. Analytics loads on production domains and honors Do Not Track and Global Privacy Control.
+
+The sitemap is [subharup.com/sitemap.xml](https://subharup.com/sitemap.xml). Verify indexing and search traffic in [Search Console](https://search.google.com/search-console) and [Bing Webmaster Tools](https://www.bing.com/webmasters/).

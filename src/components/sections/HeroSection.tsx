@@ -1,7 +1,8 @@
 'use client';
 
+import { FiGithub as Github, FiLinkedin as Linkedin } from 'react-icons/fi';
 import { motion } from 'framer-motion';
-import { ArrowRight, Github, Linkedin, Mail, MousePointer2 } from 'lucide-react';
+import { ArrowRight, Mail, MousePointer2 } from 'lucide-react';
 import { usePortfolio } from '@/context/PortfolioContext';
 import { AnimatedText, LetterReveal } from '@/components/ui/AnimatedText';
 

@@ -1,34 +1,28 @@
 'use client';
 
 import Script from 'next/script';
+import { useEffect, useState } from 'react';
 
-export function GoogleAnalytics({
-  GA_MEASUREMENT_ID = 'G-MWH662KTSF',
-}: {
-  GA_MEASUREMENT_ID?: string;
-}) {
-  if (!GA_MEASUREMENT_ID) return null;
-
-  return (
-    <>
-      <Script
-        src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
-        strategy="afterInteractive"
-      />
-      <Script
-        id="google-analytics"
-        strategy="afterInteractive"
-        dangerouslySetInnerHTML={{
-          __html: `
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', '${GA_MEASUREMENT_ID}', {
-              page_path: window.location.pathname,
-            });
-          `,
-        }}
-      />
-    </>
-  );
+export function GoogleAnalytics({ GA_MEASUREMENT_ID: id }: { GA_MEASUREMENT_ID: string }) {
+  const [enabled, setEnabled] = useState(false);
+  useEffect(() => {
+    if (
+      !id ||
+      !['subharup.com', 'www.subharup.com'].includes(location.hostname) ||
+      navigator.doNotTrack === '1' ||
+      ('globalPrivacyControl' in navigator && navigator.globalPrivacyControl)
+    )
+      return;
+    const analytics = window as Window & { dataLayer?: unknown[] };
+    analytics.dataLayer ??= [];
+    function gtag(...args: unknown[]) {
+      analytics.dataLayer?.push(arguments);
+    }
+    gtag('js', new Date());
+    gtag('config', id, { allow_google_signals: false, allow_ad_personalization_signals: false });
+    setEnabled(true);
+  }, [id]);
+  return enabled ? (
+    <Script src={`https://www.googletagmanager.com/gtag/js?id=${id}`} strategy="lazyOnload" />
+  ) : null;
 }

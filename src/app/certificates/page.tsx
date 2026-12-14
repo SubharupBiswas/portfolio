@@ -1,13 +1,11 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import { Award, Search } from 'lucide-react';
 import React, { useState } from 'react';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { CertificateCard } from '@/components/ui/CertificateCard';
 import { CertificateModal } from '@/components/ui/CertificateModal';
-import { FadeUp } from '@/components/ui/AnimatedText';
 import { usePortfolio } from '@/context/PortfolioContext';
 import type { Certificate } from '@/types/portfolio';
 
@@ -21,6 +19,19 @@ export default function CertificatesPage() {
     const set = new Set(certificates.map((c) => c.category).filter(Boolean));
     return ['All', ...Array.from(set)];
   }, [certificates]);
+
+  React.useEffect(() => {
+    function followHash() {
+      const id = window.location.hash.slice(1);
+      if (!id) return;
+      setSelectedCategory('All');
+      setSearch('');
+      requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'center' }));
+    }
+    followHash();
+    window.addEventListener('hashchange', followHash);
+    return () => window.removeEventListener('hashchange', followHash);
+  }, []);
 
   const filteredCerts = certificates.filter((c) => {
     const catMatch = selectedCategory === 'All' || c.category === selectedCategory;
@@ -38,32 +49,30 @@ export default function CertificatesPage() {
   return (
     <>
       <Header />
-      <main className="flex-1 pt-28 pb-20 bg-slate-50 dark:bg-zinc-950">
+      <main id="main" className="flex-1 pt-28 pb-20 bg-slate-50 dark:bg-zinc-950">
         <div className="section-container">
           {/* Header */}
-          <FadeUp>
+          <div>
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
               <div>
-                <p className="section-eyebrow">
-                  <span className="w-6 h-px bg-sky-500" />
-                  Credentials Vault
-                </p>
-                <h1 className="section-title">Verified Certifications</h1>
+                <h1 className="section-title">Certificates</h1>
                 <p className="section-subtitle">
-                  Industry-recognized accreditations in cybersecurity, routing &amp; switching, enterprise networking, and cloud systems.
+                  Industry-recognized accreditations in cybersecurity, routing &amp; switching,
+                  enterprise networking, and cloud systems.
                 </p>
               </div>
             </div>
-          </FadeUp>
+          </div>
 
           {/* Controls: Search + Category Filter Bar */}
-          <FadeUp delay={0.1}>
+          <div>
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-10 pb-6 border-b border-slate-200 dark:border-zinc-800">
               {/* Category Pills */}
               <div className="flex items-center gap-1.5 overflow-x-auto pb-2 md:pb-0 scrollbar-none">
                 {categories.map((cat) => (
                   <button
                     key={cat}
+                    aria-pressed={selectedCategory === cat}
                     onClick={() => setSelectedCategory(cat)}
                     className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
                       selectedCategory === cat
@@ -80,7 +89,8 @@ export default function CertificatesPage() {
               <div className="relative min-w-[240px]">
                 <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-500" />
                 <input
-                  type="text"
+                  type="search"
+                  aria-label="Filter certificates"
                   placeholder="Search by title, issuer, tag..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -88,7 +98,7 @@ export default function CertificatesPage() {
                 />
               </div>
             </div>
-          </FadeUp>
+          </div>
 
           {/* Certificates Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -104,18 +114,19 @@ export default function CertificatesPage() {
           {filteredCerts.length === 0 && (
             <div className="text-center py-16 card-base p-8">
               <Award className="w-8 h-8 text-slate-400 dark:text-zinc-600 mx-auto mb-3" />
-              <p className="text-slate-700 dark:text-zinc-300 font-semibold text-sm">No certificates found</p>
-              <p className="text-xs text-slate-500 dark:text-zinc-500 mt-1">Try adjusting your filter or search query.</p>
+              <p className="text-slate-700 dark:text-zinc-300 font-semibold text-sm">
+                No certificates found
+              </p>
+              <p className="text-xs text-slate-500 dark:text-zinc-500 mt-1">
+                Try adjusting your filter or search query.
+              </p>
             </div>
           )}
         </div>
       </main>
 
       {/* Certificate Detail Modal */}
-      <CertificateModal
-        certificate={activeModalCert}
-        onClose={() => setActiveModalCert(null)}
-      />
+      <CertificateModal certificate={activeModalCert} onClose={() => setActiveModalCert(null)} />
 
       <Footer />
     </>

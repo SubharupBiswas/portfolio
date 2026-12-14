@@ -1,0 +1,110 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const origin = 'http://127.0.0.1:8788';
+const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome' });
+const errors = [];
+try {
+  for (const width of [1440, 390, 768, 320]) {
+    const page = await browser.newPage({
+      viewport: { width, height: width < 600 ? 844 : 960 },
+      reducedMotion: 'reduce',
+    });
+    page.setDefaultTimeout(4000);
+    page.on('pageerror', (err) => errors.push(err.message));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error' && !msg.text().includes('Failed to load resource'))
+        errors.push(msg.text().slice(0, 300));
+    });
+    await page.route('https://**/*', (route) =>
+      route.request().url().startsWith('https://challenges.cloudflare.com/turnstile/')
+        ? route.fulfill({
+            contentType: 'text/javascript',
+            body: `window.turnstile={render(el,opts){opts.callback('mock');return 'test'},remove(){}}`,
+          })
+        : route.abort(),
+    );
+    const visit = async (path) => {
+      const res = await page.goto(origin + path);
+      assert.equal(res.status(), 200);
+      assert.ok(res.headers()['content-security-policy']?.includes("frame-ancestors 'none'"));
+      assert.match(res.headers()['content-security-policy'], /script-src 'self' .+'sha256-/);
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(300);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      if (overflow > 0) errors.push(width + path + ': ' + overflow + 'px overflow');
+    };
+    const screenshot = async (name) => {
+      const path = join(tmpdir(), 'portfolio-' + name + '-' + width + '.png');
+      await page.screenshot({ path, fullPage: true });
+      console.log(path);
+    };
+    await visit('/');
+    await screenshot('home');
+    const button = (name) => page.getByRole('button', { name, exact: true });
+    await button('Toggle theme').click();
+    if (width === 1440) await screenshot('light');
+    await button('Toggle theme').click();
+    if (width < 768) {
+      await button('Open menu').click();
+      assert.ok(await page.getByRole('link', { name: 'Projects', exact: true }).isVisible());
+      await page.keyboard.press('Escape');
+    }
+    const globe = page.getByRole('slider');
+    await globe.press('ArrowLeft');
+    assert.equal(await globe.getAttribute('aria-valuenow'), '60');
+    await button('Center on Kolkata').click();
+    await button('Play animation').click();
+    await button('Pause animation').click();
+    await page.keyboard.press('Control+k');
+    await page.getByRole('combobox').fill('pulseping');
+    await page.keyboard.press('Enter');
+    await page.waitForURL('**/projects/pulseping');
+    await visit('/projects/cidr-subnet-calculator');
+    await page.getByRole('slider').press('End');
+    assert.equal(await page.locator('dd').last().innerText(), '2');
+    await visit('/projects');
+    await button('Systems').click();
+    assert.equal(await page.locator('article').count(), 2);
+    await page.getByRole('searchbox').fill('cidr');
+    assert.equal(await page.locator('article').count(), 1);
+    await visit('/skills#sk-017');
+    assert.equal(await page.locator(':target').count(), 1);
+    await visit('/certificates');
+    await page.locator('main [role=button]').first().press('Space');
+    await page.locator('dialog[open]').waitFor();
+    await page.keyboard.press('Escape');
+    await page.locator('dialog[open]').waitFor({ state: 'hidden' });
+    await visit('/contact');
+    if (width === 390) await screenshot('contact');
+    await page.locator('#contact-name').focus();
+    await page.waitForTimeout(300);
+    if (await page.locator('script[src*="turnstile"]').count()) {
+      await page.route('**/api/contact', (route) => route.abort());
+      const draft = 'An example message for the portfolio.';
+      for (const [field, value] of Object.entries({
+        name: 'Test',
+        email: 'test@example.org',
+        subject: 'Sample',
+        message: draft,
+      })) {
+        await page.locator('#contact-' + field).fill(value);
+      }
+      await button('Send message').click();
+      await page.getByText('Delivery could not be confirmed').waitFor();
+      assert.equal(await page.locator('#contact-message').inputValue(), draft);
+      await page.route('**/api/contact', (route) => route.fulfill({ json: { success: true } }));
+      await button('Send message').click();
+      await page.getByText('Message sent', { exact: true }).waitFor();
+      assert.equal(await page.locator('#contact-message').inputValue(), '');
+    }
+    console.log(width, 'checked');
+    await page.close();
+  }
+  assert.deepEqual(errors, []);
+} finally {
+  console.log([...new Set(errors)]);
+  await browser.close();
+}

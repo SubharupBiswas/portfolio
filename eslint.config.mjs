@@ -7,7 +7,6 @@ export default [
       '.next/**',
       'out/**',
       'node_modules/**',
-      'functions/**',
     ],
   },
   {

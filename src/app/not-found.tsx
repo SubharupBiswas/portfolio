@@ -10,7 +10,7 @@ export default function NotFound() {
   return (
     <>
       <Header />
-      <main className="flex-1 bg-slate-50 dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 min-h-[85dvh] flex items-center justify-center py-24 relative overflow-hidden">
+      <main id="main" className="flex-1 bg-slate-50 dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 min-h-[85dvh] flex items-center justify-center py-24 relative overflow-hidden">
         {/* Subtle Ambient Lighting Blobs (Sky Blue Palette) */}
         <div
           aria-hidden
