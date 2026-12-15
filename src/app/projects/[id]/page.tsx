@@ -1,3 +1,4 @@
+import { ResponseDemo } from '@/components/ui/ResponseDemo';
 import { SubnetDemo } from '@/components/ui/SubnetDemo';
 import { FiGithub as Github } from 'react-icons/fi';
 import { ArrowLeft, CheckCircle2, Cpu, ExternalLink, Layers, Shield, Terminal } from 'lucide-react';
@@ -127,6 +128,8 @@ export default async function ProjectDetailPage(props: ProjectDetailPageProps) {
           </div>
 
           {id === 'cidr-subnet-calculator' && <SubnetDemo />}
+
+          {id === 'pulseping' && <ResponseDemo />}
 
           {/* Metrics Row */}
           {project.metrics && project.metrics.length > 0 && (

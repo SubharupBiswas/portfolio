@@ -1,8 +1,9 @@
 'use client';
 
-import { Pause, Play, RotateCcw, MoveHorizontal } from 'lucide-react';
+import { Pause, Play, RotateCcw, MoveHorizontal, Route, ChevronDown } from 'lucide-react';
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { drawMap } from '@/lib/globe';
+import { destinations, drawMap, routeEstimate } from '@/lib/globe';
 
 const origin = 72;
 export function Globe() {
@@ -10,6 +11,12 @@ export function Globe() {
   const overlay = useRef<HTMLCanvasElement>(null);
   const drag = useRef<number | null>(null);
   const [center, setCenter] = useState(origin);
+  const [destination, setDestination] = useState(0);
+  const estimate = destination ? routeEstimate(destination) : null;
+  function selectRoute(next: number) {
+    setDestination(next);
+    setCenter(next ? routeEstimate(next).center : origin);
+  }
   const [paused, setPaused] = useState(true);
   const motionLayer = useRef<ReturnType<typeof drawMap> | null>(null);
 
@@ -27,7 +34,7 @@ export function Globe() {
     if (!ctx) return;
     ctx.setTransform(2, 0, 0, 2, 640, 540);
     const observer = new ResizeObserver(() => {
-      motionLayer.current = drawMap(ctx, center);
+      motionLayer.current = drawMap(ctx, center, destination);
       const layer = overlay.current?.getContext('2d');
       if (layer) {
         layer.setTransform(2, 0, 0, 2, 640, 540);
@@ -36,7 +43,7 @@ export function Globe() {
     });
     observer.observe(canvas);
     return () => observer.disconnect();
-  }, [center]);
+  }, [center, destination]);
 
   useEffect(() => {
     const canvas = overlay.current!;
@@ -63,7 +70,7 @@ export function Globe() {
   }, [paused]);
 
   return (
-    <figure className="earth" aria-label="Illustrative network routes from Kolkata">
+    <figure className="earth" id="routes" aria-label="Illustrative network routes from Kolkata">
       <div
         className="planet"
         role="slider"
@@ -80,6 +87,7 @@ export function Globe() {
         onPointerMove={(e) => {
           if (drag.current === null) return;
           const change = ((drag.current - e.clientX) * 205) / e.currentTarget.clientWidth;
+          if (change) setDestination(0);
           drag.current = e.clientX;
           setCenter((value) => ((value + change + 540) % 360) - 180);
         }}
@@ -97,6 +105,7 @@ export function Globe() {
           };
           if (Object.hasOwn(values, e.key)) {
             e.preventDefault();
+            setDestination(0);
             setCenter(Math.max(-180, Math.min(180, values[e.key])));
           }
         }}
@@ -105,22 +114,63 @@ export function Globe() {
         <canvas ref={overlay} width="1280" height="1080" />
       </div>
       <figcaption>
-        <button
-          onClick={() => setCenter(origin)}
-          title="Center on Kolkata"
-          aria-label="Center on Kolkata"
-        >
-          <RotateCcw size={15} />
-        </button>
-        <span>
-          <MoveHorizontal size={15} /> Drag to rotate
-        </span>
-        <button
-          onClick={() => setPaused(!paused)}
-          aria-label={paused ? 'Play animation' : 'Pause animation'}
-        >
-          {paused ? <Play size={15} /> : <Pause size={15} />}
-        </button>
+        <div className="map-controls">
+          <button
+            onClick={() => selectRoute(0)}
+            title="Center on Kolkata"
+            aria-label="Center on Kolkata"
+          >
+            <RotateCcw size={15} />
+          </button>
+          <span className="rotate-hint">
+            <MoveHorizontal size={15} /> Drag to rotate
+          </span>
+          <label className="route-picker">
+            <Route size={16} aria-hidden />
+            <select
+              aria-label="Explore routes from Kolkata"
+              value={destination}
+              onChange={(e) => selectRoute(Number(e.target.value))}
+            >
+              <option value={0}>Explore routes</option>
+              {destinations.map((city, i) => (
+                <option value={i + 1} key={city}>
+                  {city}
+                </option>
+              ))}
+            </select>
+            <ChevronDown size={14} aria-hidden />
+          </label>
+          <button
+            onClick={() => setPaused(!paused)}
+            aria-label={paused ? 'Play animation' : 'Pause animation'}
+          >
+            {paused ? <Play size={15} /> : <Pause size={15} />}
+          </button>
+        </div>
+        <div>
+          {estimate && (
+            <div className="route-result">
+              <div role="status">
+                <strong>Kolkata to {destinations[destination - 1]}</strong>
+                <p>
+                  {estimate.distance.toLocaleString('en-US')} km · {estimate.roundTrip} ms estimated
+                  round trip
+                </p>
+              </div>
+              <details>
+                <summary>How the estimate works</summary>
+                <p>
+                  We double the great-circle distance and assume light travels 200 km per
+                  millisecond in fiber. Real cables take detours and switches add time.
+                </p>
+              </details>
+              <Link href="/projects/pulseping#timing" prefetch={false}>
+                Measure this site’s response time
+              </Link>
+            </div>
+          )}
+        </div>
       </figcaption>
     </figure>
   );

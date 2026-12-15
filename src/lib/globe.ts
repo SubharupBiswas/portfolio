@@ -24,6 +24,32 @@ const cities: City[] = [
   [2.35, 48.9],
   [126.98, 37.57],
 ];
+// Each destination corresponds to one of the direct Kolkata links.
+export const destinations = [
+  'London',
+  'Dubai',
+  'Singapore',
+  'Tokyo',
+  'Sydney',
+  'Cape Town',
+  'Moscow',
+];
+
+export function routeEstimate(index: number) {
+  const [lon, lat] = cities[0];
+  const [endLon, endLat] = cities[index];
+  const h =
+    Math.sin(((endLat - lat) * rad) / 2) ** 2 +
+    Math.cos(lat * rad) * Math.cos(endLat * rad) * Math.sin(((endLon - lon) * rad) / 2) ** 2;
+  const distance = 2 * 6371 * Math.asin(Math.sqrt(h));
+  // Geodesic distance both ways with an assumed 200 km/ms in fiber.
+  return {
+    center: (lon + endLon) / 2,
+    distance: Math.round(distance),
+    roundTrip: ((2 * distance) / 200).toFixed(1),
+  };
+}
+
 const links = [
   [0, 1],
   [0, 2],
@@ -86,7 +112,7 @@ function pointOnArc([a, b, c]: Point[], t: number): Point {
 }
 
 // Rasterize the map only on rotation. Route pulses use a separate, transparent layer.
-export function drawMap(ctx: Context, center: number) {
+export function drawMap(ctx: Context, center: number, destination = 0) {
   ctx.clearRect(-320, -270, 640, 540);
   ctx.strokeStyle = '#438ddd80';
   ctx.lineWidth = 0.8;
@@ -154,6 +180,7 @@ export function drawMap(ctx: Context, center: number) {
   });
   const nodes = cities.map(([lon, lat]) => project(lon, lat, center));
   const arcs: Point[][] = [];
+  let selected: Point[] | undefined;
   for (const [from, to] of links) {
     const a = nodes[from],
       c = nodes[to];
@@ -162,15 +189,31 @@ export function drawMap(ctx: Context, center: number) {
       dy = c[1] - a[1];
     const bend = (dx < 0 ? 1 : -1) * (from === 0 ? 0.53 : 0.32);
     const b: Point = [(a[0] + c[0]) / 2 - dy * bend, (a[1] + c[1]) / 2 + dx * bend];
+    if (from === 0 && to === destination) {
+      selected = [a, b, c];
+      continue;
+    }
     ctx.beginPath();
     ctx.moveTo(...a);
     ctx.quadraticCurveTo(...b, ...c);
     ctx.lineWidth = from === 0 ? 1.35 : 0.85;
-    ctx.strokeStyle = from === 0 ? '#80dcffde' : '#47adffb0';
+    ctx.strokeStyle = destination ? '#61c6ff58' : from === 0 ? '#80dcffde' : '#47adffb0';
     ctx.stroke();
     arcs.push([a, b, c]);
   }
   for (const node of nodes) if (node) light(ctx, node, 15);
+  if (selected) {
+    const [start, control, end] = selected;
+    ctx.beginPath();
+    ctx.moveTo(...start);
+    ctx.quadraticCurveTo(...control, ...end);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#ffcd78';
+    ctx.stroke();
+    dot(ctx, ...end, 10, '#102541');
+    dot(ctx, ...end, 7, '#ffcd78');
+    dot(ctx, ...end, 3, '#fff');
+  }
   const home = nodes[0];
   if (home) {
     const [x, y] = home;
@@ -180,15 +223,27 @@ export function drawMap(ctx: Context, center: number) {
     ctx.arc(x, y, 10, 0, Math.PI * 2);
     ctx.stroke();
     light(ctx, home, 26);
-    const side = x > 165 ? -1 : 1;
+    const scale = Math.max(1, 580 / ctx.canvas.clientWidth);
+    const room = 284 - 41 - 89 * scale;
+    const inward = Math.abs(x) > room;
+    const side = inward ? (x > 0 ? -1 : 1) : selected && selected[2][0] > x ? -1 : 1;
+    // On narrow maps the label must face inward. Offset it away from
+    // the route so the moving pulse never crosses the city's name.
+    const lift = selected && inward ? (selected[2][1] > y ? -1 : 1) : 0;
+    const labelY = y + (lift ? lift * 42 * scale : 15);
     ctx.beginPath();
-    ctx.moveTo(x + side * 11, y);
-    ctx.lineTo(x + side * 26, y);
-    ctx.lineTo(x + side * 41, y + 15);
+    if (lift) {
+      ctx.moveTo(x, y + lift * 11);
+      ctx.lineTo(x, labelY - lift * 20);
+      ctx.lineTo(x + side * 20, labelY);
+    } else {
+      ctx.moveTo(x + side * 11, y);
+      ctx.lineTo(x + side * 26, y);
+    }
+    ctx.lineTo(x + side * 41, labelY);
     ctx.stroke();
     ctx.save();
-    ctx.translate(x + side * 41, y + 15);
-    const scale = Math.max(1, 580 / ctx.canvas.clientWidth);
+    ctx.translate(x + side * 41, labelY);
     ctx.scale(scale, scale);
     const left = side === 1 ? 0 : -89;
     ctx.fillStyle = '#071a33';
@@ -205,6 +260,13 @@ export function drawMap(ctx: Context, center: number) {
   }
   return (layer: Context, time: number) => {
     layer.clearRect(-320, -270, 640, 540);
+    if (selected) {
+      const progress = (time % 3200) / 1600;
+      const point = pointOnArc(selected, 1 - Math.abs(1 - progress));
+      dot(layer, ...point, 7, '#603210');
+      dot(layer, ...point, 5, '#fff1bf');
+      return;
+    }
     arcs.forEach((arc, i) => {
       const t = (time / (2600 + 300 * (i % 5)) + i * 0.38) % 1;
       light(layer, pointOnArc(arc, t), 8);

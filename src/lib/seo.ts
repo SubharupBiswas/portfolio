@@ -20,6 +20,6 @@ export function pageOpenGraph({
     siteName: 'Subharup Biswas Portfolio',
     locale: 'en_US',
     type: 'website',
-    images: [{ url: '/favicon.png', width: 600, height: 600, alt: 'Subharup Biswas' }],
+    images: [{ url: '/sb-social.jpg', width: 600, height: 600, alt: 'Subharup Biswas' }],
   };
 }

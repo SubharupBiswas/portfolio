@@ -17,6 +17,18 @@ const entries = [
     group: 'Project',
     terms: [p.category, p.description, ...p.techStack, ...p.keyFeatures].join(' '),
   })),
+  {
+    title: 'Explore routes from Kolkata',
+    href: '/#routes',
+    group: 'Demo',
+    terms: 'network globe distance latency fiber',
+  },
+  {
+    title: 'Measure response time',
+    href: '/projects/pulseping#timing',
+    group: 'Demo',
+    terms: 'network timing http latency cloudflare',
+  },
   ...skills.map((s) => ({
     title: s.name,
     href: '/skills#' + s.id,

@@ -6,8 +6,12 @@ import { fileURLToPath } from 'node:url';
 const run = promisify(execFile);
 const base = 'http://127.0.0.1:8788';
 const sitemap = await readFile('out/sitemap.xml', 'utf8');
-const pages = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]).pathname);
-const requested = process.argv.slice(2);
+const pages = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+  (match) => new URL(match[1]).pathname,
+);
+const strict = process.argv.includes('--strict');
+const requested = process.argv.slice(2).filter((item) => item !== '--strict');
+if (strict && requested.length) throw new Error('The strict audit covers the entire sitemap.');
 const paths = requested.length ? requested : pages;
 const scores = [];
 await mkdir('reports', { recursive: true });
@@ -28,6 +32,18 @@ for (const path of paths) {
     ]);
     const result = JSON.parse(await readFile(filename + '.report.json', 'utf8'));
     if (result.runtimeError) throw new Error(result.runtimeError.message);
+    if (result.finalDisplayedUrl !== base + path) throw new Error('Unexpected redirect at ' + path);
+    for (const key of [
+      'performance',
+      'accessibility',
+      'best-practices',
+      'seo',
+      'agentic-browsing',
+    ]) {
+      if (typeof result.categories[key]?.score !== 'number') {
+        throw new Error('Missing score for ' + key + ' on ' + path);
+      }
+    }
     const summary = {
       path,
       mode,
@@ -62,3 +78,17 @@ body{font:16px/1.5 system-ui;color:#e7f2ff;background:#060b14;margin:5vw auto;wi
 <p>Open a page link to inspect the full audit for that device. These lab results exclude production analytics and real visitor data.</p>
 <div><table><thead><tr><th>Page</th><th>Device</th>${columns.map((key) => '<th>' + key.replaceAll('-', ' ') + '</th>').join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div></html>`,
 );
+
+if (strict) {
+  const failures = scores.flatMap((row) =>
+    columns
+      .filter((key) => row[key] !== 100)
+      .map((key) => `${row.mode} ${row.path} ${key} scored ${row[key]}/100`),
+  );
+  if (failures.length) {
+    console.error(failures.join('\n'));
+    process.exitCode = 1;
+  } else {
+    console.log(`All ${scores.length} audits scored 100 across ${columns.length} categories.`);
+  }
+}

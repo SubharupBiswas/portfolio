@@ -2,6 +2,7 @@
 
 import { ArrowUpRight, Menu, Search, X } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
@@ -55,15 +56,14 @@ export function Header() {
       >
         <div className="section-container flex items-center justify-between">
           <Link prefetch={false} href="/" className="wordmark" onClick={() => setExpanded(false)}>
-            <svg width="36" height="34" viewBox="0 0 36 34" fill="none" aria-hidden>
-              <path
-                d="M11 9 3 17l8 8M25 9l8 8-8 8M22 3l-8 28"
-                stroke="currentColor"
-                strokeWidth="3.3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <Image
+              className="rounded-full"
+              src="/sb.webp"
+              width={48}
+              height={48}
+              alt=""
+              loading="eager"
+            />
             <span>
               subharup<span className="accent">.com</span>
             </span>
@@ -139,14 +139,19 @@ export function Header() {
               if (e.key === 'Enter') document.getElementById('match-' + index)?.click();
               if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
               e.preventDefault();
-              const next = (index + (e.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length;
+              const next =
+                (index + (e.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length;
               setIndex(next);
               document
                 .getElementById('match-' + next)
                 ?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
             }}
           />
-          <button aria-label="Close search" className="nav-icon" onClick={() => dialog.current?.close()}>
+          <button
+            aria-label="Close search"
+            className="nav-icon"
+            onClick={() => dialog.current?.close()}
+          >
             <X size={19} />
           </button>
         </div>

@@ -37,7 +37,7 @@ export const metadata: Metadata = {
       : undefined,
   },
   icons: {
-    icon: { url: '/mark.svg', type: 'image/svg+xml', sizes: 'any' },
+    icon: { url: '/favicon.ico', type: 'image/x-icon', sizes: '16x16 32x32 48x48' },
     apple: { url: '/icon-180.png', sizes: '180x180', type: 'image/png' },
   },
   openGraph: {
@@ -48,14 +48,14 @@ export const metadata: Metadata = {
     siteName: 'Subharup Biswas Portfolio',
     locale: 'en_US',
     type: 'website',
-    images: [{ url: '/favicon.png', width: 600, height: 600, alt: 'Subharup Biswas' }],
+    images: [{ url: '/sb-social.jpg', width: 600, height: 600, alt: 'Subharup Biswas' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Subharup Biswas | Full-Stack Software Engineer',
     description:
       'Explore projects, engineering case studies, and verified credentials across modern web platforms, edge computing, and cloud infrastructure.',
-    images: ['/favicon.png'],
+    images: ['/sb-social.jpg'],
   },
   robots: {
     index: true,

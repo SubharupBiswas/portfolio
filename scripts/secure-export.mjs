@@ -1,12 +1,7 @@
-import sharp from 'sharp';
+import './brand.mjs';
 import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-
-// Render the vector wordmark at native icon sizes, including for Apple devices.
-for (const size of [180, 192, 512]) {
-  await sharp('public/mark.svg', { density: 1200 }).resize(size).png().toFile(`out/icon-${size}.png`);
-}
 
 const rules = [await readFile('public/_headers', 'utf8')];
 // Hash each document separately so Next's inline flight data can hydrate

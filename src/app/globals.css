@@ -207,8 +207,7 @@ button {
     background 0.18s,
     border-color 0.18s;
 }
-.accent,
-.wordmark svg {
+.accent {
   color: var(--accent-primary);
 }
 .section-container {
@@ -261,14 +260,14 @@ h3,
 .project-links a,
 .profile > div:first-child,
 .profile a,
-.earth figcaption,
-.earth span,
+.map-controls,
+.rotate-hint,
 .earth button {
   display: flex;
   align-items: center;
 }
 .wordmark {
-  gap: 11px;
+  gap: 9px;
   font-weight: 700;
   font-size: 1.32rem;
 }
@@ -518,13 +517,77 @@ dialog::backdrop {
   pointer-events: none;
 }
 .earth figcaption {
+  text-align: center;
+  color: var(--text-sub);
+}
+.earth, #timing {
+  scroll-margin-top: 88px;
+}
+.map-controls {
   justify-content: center;
   color: var(--text-sub);
   font-size: 0.78rem;
   gap: 6px;
 }
-.earth span {
+.rotate-hint {
   gap: 7px;
+  margin-right: 12px;
+}
+.route-picker {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  color: var(--accent-primary);
+}
+.route-picker svg {
+  position: absolute;
+  left: 10px;
+  pointer-events: none;
+}
+.route-picker svg:last-child {
+  left: auto;
+  right: 9px;
+}
+.route-picker select {
+  appearance: none;
+  text-align: center;
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  padding: 0 30px 0 33px;
+  height: 42px;
+  font-weight: 600;
+  font-size: .83rem;
+}
+.route-picker select:hover {
+  border-color: currentColor;
+}
+.route-result {
+  margin: 12px auto 20px;
+  max-width: min(360px, 80%);
+  font-size: .875rem;
+  line-height: 1.65;
+  font-variant-numeric: tabular-nums;
+}
+.route-result strong {
+  font-size: 1rem;
+  color: var(--text-main);
+}
+.route-result summary, .route-result a {
+  cursor: pointer;
+  color: var(--accent-primary);
+  padding: 6px;
+}
+.route-result a {
+  display: inline-block;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 440px) {
+  .rotate-hint {
+    display: none;
+  }
 }
 .earth button:hover {
   color: var(--accent-primary);
@@ -719,8 +782,9 @@ dialog::backdrop {
     font-size: 1.12rem;
     gap: 6px;
   }
-  .wordmark svg {
-    width: 28px;
+  .wordmark img {
+    width: 38px;
+    height: 38px;
   }
   .quick-find {
     padding: 0;

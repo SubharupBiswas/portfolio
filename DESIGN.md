@@ -106,6 +106,7 @@ Large, tightly set headings give the page a clear reading order. Short descripti
 **Key Characteristics:**
 
 - Sky blue on slate or midnight
+- Copper SB lettering framed by intricate blue swirls
 - Geographic detail and technical diagrams
 - Compact controls with visible keyboard focus
 
@@ -142,11 +143,13 @@ Controls have tighter corners than panels. Clip artwork to the project card. Use
 ## Components
 
 - **Actions.** Pair a solid primary button with a bordered secondary action. Both are at least 48px tall. On hover, change the fill on primary actions and accent the text and border on secondary actions.
+- **SB emblem.** Use `assets/sb-copper.png` as the master for the header, browser and app icons, and social previews. Preserve the copper letterforms and blue swirls in both themes. In the header, place the circular emblem before the lowercase wordmark with a sky blue `.com`. Size the emblem at 48px with a 9px gap, reducing to 38px with a 6px gap below 768px.
 - **Navigation.** The fixed header underlines the current page. Below 1024px, switch to a menu. Below 768px, reduce header height to 64px. Search opens with Ctrl or Command plus K.
 - **Projects.** Lead with a diagram, then the title, summary and up to three technologies. Separate the links with a rule. At card widths of 308px or less, reduce side insets from 22px to 14px and move the case study to its own row.
 - **Technical tags.** Use small blue-tinted tags for project detail pages. Keep the technology list on overview cards inline.
 - **Contact.** Place labels above lightly filled fields. Change the border to sky blue on focus and red on error.
-- **Globe.** Support dragging and arrow keys. Keep recenter and playback controls beside the caption.
+- **Globe.** Support dragging and arrow keys. Group the route selector with recenter and playback controls. Highlight the selected route in amber, name both cities in the caption and label the round trip as an estimate.
+- **Response times.** Show measured HTTP samples separately from route estimates. Pair each blue bar with its numeric reading and report the median in text.
 
 ## Do's and Don'ts
 

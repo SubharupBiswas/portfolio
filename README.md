@@ -1,6 +1,6 @@
 <div align="center">
 
-  <img src="public/favicon.png" alt="Subharup Biswas Emblem" width="100" height="100" style="border-radius: 50%;" />
+  <img src="public/sb-social.jpg" alt="Subharup Biswas Emblem" width="100" height="100" style="border-radius: 50%;" />
 
   # Subharup Biswas — Developer Portfolio
 
@@ -107,7 +107,11 @@ npm ci
 npm run dev
 ```
 
-Content lives in `src/data/portfolio.json`. Search with Cmd/Ctrl + K. The contact terminal searches the same local content. The globe depicts illustrative routes from Kolkata. Regenerate its land samples from the Natural Earth data in world-atlas with `node scripts/land.mjs`.
+Content lives in `src/data/portfolio.json`. Search with Cmd/Ctrl + K. The contact terminal searches the same local content. The globe estimates round trips from Kolkata using great-circle distance and an assumed fiber speed of 200 km/ms. Regenerate its land samples from the Natural Earth data in world-atlas with `node scripts/land.mjs`.
+
+The pulseping case study times five sequential HTTP requests to the static file `/probe.txt` when a visitor starts the test. The median describes the current browser and host, including on localhost. The demo sends no results to an analytics endpoint.
+
+The copper emblem master is `assets/sb-copper.png`. Run `node scripts/brand.mjs --fallbacks` after replacing it to update the header, social preview and favicon. The normal build generates the app icons in `out`.
 
 ```sh
 npm run lint
@@ -125,6 +129,8 @@ npm run lighthouse
 ```
 
 The browser tests mock verification and contact submission. Lighthouse runs each sitemap page on mobile and desktop and writes a linked summary to `reports/index.html`. For selected routes use `npm run lighthouse -- / /projects`. Use [PageSpeed Insights](https://pagespeed.web.dev/) for the deployed site.
+
+Run `npm run audit:site` with the local preview running to check every sitemap page against the 100-point target. It exits with an error if a score falls short, an expected category is missing or a page redirects. Restart the preview after rebuilding so the server reloads the generated security headers. Local results exclude production analytics and real visitor traffic.
 
 ## Cloudflare Pages
 
